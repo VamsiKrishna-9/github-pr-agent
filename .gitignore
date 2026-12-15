@@ -1,0 +1,7 @@
+git_agent/
+venv/
+__pycache__/
+*.pyc
+.env
+*.db
+.vscode/
