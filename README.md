@@ -161,4 +161,4 @@ git checkout -b feature/your-change
 
 ## License
 
-Add a license of your choice (for example MIT) before sharing the project publicly.
+Add a license of your choice (for example MIT) before sharing the project publicly.# small change 
