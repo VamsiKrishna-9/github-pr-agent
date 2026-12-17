@@ -13,13 +13,13 @@ HANDLED_ACTIONS = {"opened", "synchronize", "reopened"}
 def run_review(repo: str, pr_number: int, thread_id: str):
     config = {"configurable": {"thread_id": thread_id}}
     try:
-        graph.invoke({"repo": repo, "pr_number": pr_number}, config)  # pauses at human_review
-        save_review(thread_id, repo, pr_number, "pending")
-        print(f"Review ready for approval: {thread_id}")
+        graph.invoke({"repo": repo, "pr_number": pr_number}, config)
+        waiting = bool(graph.get_state(config).next)   # paused for human approval?
+        save_review(thread_id, repo, pr_number, "pending" if waiting else "no-conflicts")
+        print(f"Review finished: {thread_id} -> {'waiting for approval' if waiting else 'no conflicts'}")
     except Exception as e:
         print(f"Review failed for {thread_id}: {e}")
         save_review(thread_id, repo, pr_number, "error")
-
 
 @router.post("/webhook")
 async def webhook(
