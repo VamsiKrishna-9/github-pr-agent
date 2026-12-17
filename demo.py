@@ -1,1 +1,1 @@
-greeting = "hello from A"
+greeting = "hello from A and B"
