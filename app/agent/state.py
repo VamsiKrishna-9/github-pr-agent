@@ -1,17 +1,24 @@
 from typing import TypedDict, List, Optional
 
 
-class Finding(TypedDict):
+class Hunk(TypedDict):
+    id: int
     file: str
-    severity: str      # low / medium / high
-    issue: str
-    suggestion: str
+    ours: str          # version from the PR branch
+    theirs: str        # version from the base branch (usually main)
+    proposed: str      # AI's suggested resolution
+    explanation: str
 
 
 class AgentState(TypedDict, total=False):
-    repo: str          # "owner/repo"
+    repo: str
     pr_number: int
-    diff: str
-    findings: List[Finding]
+    head_ref: str
+    base_ref: str
+    head_repo: str
+    has_conflicts: bool
+    workdir: str
+    hunks: List[Hunk]
     approved: Optional[bool]
-    report: str
+    resolutions: dict
+    result: str
