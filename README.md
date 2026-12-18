@@ -1,33 +1,41 @@
-# 🤖 GitHub PR Review Agent
+# 🤖 PR Merge Conflict Resolver Agent
 
-An AI agent that reviews GitHub pull requests and posts its findings **only after a human approves them**. It reads a PR diff, uses an LLM to find bugs, security problems, and style issues, then pauses so a person can review, untick, or reject each finding before anything is posted.
+An AI agent that resolves merge conflicts in GitHub pull requests, **but only after a human approves**. When a PR has conflicts, the agent finds them, proposes a resolution for each one, and pauses. You review (and can edit) the proposals, then approve or decline. Nothing is pushed until you approve.
 
-Built with LangGraph, Groq, PyGithub, SQLite, and Streamlit. Every tool used is free.
-
-## Features
-
-- Fetches the diff of any pull request in a repository you have access to
-- Detects bugs, security risks, and style issues with an LLM (Groq)
-- **Human-in-the-loop approval:** the workflow pauses until you approve or reject
-- Per-finding control: untick any finding you don't want posted
-- Posts the approved findings as a comment on the PR
-- Saves paused runs in SQLite, so approval can happen later
-- Two ways to run it: a terminal script or a Streamlit web page
+Built with LangGraph, Groq, PyGithub, SQLite, FastAPI, and Streamlit. Every tool used is free.
 
 ## How it works
 
 ```
-fetch_pr → analyze → human_review ──approved──→ apply (post comment) → END
-                          │
-                          └──rejected──→ END
+PR opened or updated
+        │
+        ▼
+Does the PR have conflicts? ── no ──► stop
+        │ yes
+        ▼
+Clone the PR branch, merge the base branch into it, find the conflict blocks
+        │
+        ▼
+LLM proposes a resolution for each block
+        │
+        ▼
+👤 HUMAN REVIEW: compare both versions, edit the proposal, then approve or decline
+        │
+        ├── approve ──► commit the merge and push it to the PR branch, then comment on the PR
+        └── decline ──► delete the temporary copy, nothing changes on GitHub
 ```
 
-| Step | What it does |
-|------|--------------|
-| `fetch_pr` | Downloads the PR diff through the GitHub API |
-| `analyze` | Sends the diff to the LLM and parses its findings as JSON |
-| `human_review` | Pauses the graph with LangGraph `interrupt` and waits for a decision |
-| `apply` | Posts the approved findings as a PR comment |
+The agent never merges the PR itself. It only adds a conflict-resolving merge commit to the PR branch. You or your teammate still click **Merge pull request**.
+
+## Features
+
+- Detects merge conflicts using GitHub's mergeable status
+- Reproduces the conflict locally and extracts each conflict block
+- Proposes a merged result for each block with an LLM (Groq)
+- Human-in-the-loop approval: see both versions side by side and edit the proposal
+- Pushes the resolution to the PR branch and posts a summary comment
+- Saved runs in SQLite, so approval can happen later
+- Two ways to run: manually from a web page, or automatically through a webhook
 
 ## Tech stack
 
@@ -36,37 +44,50 @@ fetch_pr → analyze → human_review ──approved──→ apply (post commen
 | Agent workflow | LangGraph |
 | LLM | Groq (`openai/gpt-oss-20b` by default) |
 | GitHub API | PyGithub |
+| Git operations | `git` command line |
+| Webhook server | FastAPI + Uvicorn |
 | State storage | SQLite (LangGraph checkpointer) |
-| UI | Streamlit |
-| Language | Python 3.10+ |
+| Approval UI | Streamlit |
+| Local webhook relay | smee.io (free) |
 
 ## Project structure
 
 ```
 github-pr-agent/
 ├── app/
-│   ├── config.py                 # Loads environment variables
+│   ├── main.py                     # FastAPI app
+│   ├── config.py                   # Loads environment variables
+│   ├── api/
+│   │   ├── webhook.py              # Receives GitHub pull_request events
+│   │   └── health.py
 │   ├── agent/
-│   │   ├── graph.py              # LangGraph workflow
-│   │   ├── state.py              # Shared agent state
-│   │   ├── nodes/                # fetch_pr, analyze, human_review, apply_fix
-│   │   └── prompts/analyze.txt   # LLM review prompt
+│   │   ├── graph.py                # LangGraph workflow
+│   │   ├── state.py                # Shared agent state
+│   │   └── nodes/
+│   │       ├── check_conflicts.py      # Does the PR have conflicts?
+│   │       ├── prepare_workspace.py    # Clone, merge, extract conflict blocks
+│   │       ├── propose_resolution.py   # LLM proposes a fix per block
+│   │       ├── human_review.py         # Pauses until a human decides
+│   │       ├── apply_resolution.py     # Commit and push after approval
+│   │       └── cleanup.py              # Delete the temporary clone
 │   ├── github/
-│   │   ├── pr_fetcher.py         # Reads PR diffs
-│   │   └── commenter.py          # Posts PR comments
-│   ├── llm/provider.py           # Groq client
-│   └── db/checkpointer.py        # SQLite state storage
-├── ui/streamlit_app.py           # Approval web page
-├── run_cli.py                    # Terminal version
+│   │   ├── pr_info.py              # PR details and conflict status
+│   │   ├── git_ops.py              # Clone, merge, apply, push
+│   │   └── commenter.py            # Posts PR comments
+│   ├── llm/provider.py             # Groq client
+│   ├── db/                         # SQLite database and checkpointer
+│   └── utils/security.py           # Webhook signature check
+├── ui/streamlit_app.py             # Approval web page
+├── examples/                       # Sample code used to test conflicts
 ├── requirements.txt
 └── .env.example
 ```
 
-Some other folders and files (webhook, tools, tests) are placeholders for planned features.
+Some files from an earlier code-review version of this project (`fetch_pr.py`, `analyze.py`, and others) are no longer used by the workflow.
 
 ## Setup
 
-### 1. Clone and create an environment (Windows CMD)
+### 1. Clone and install
 
 ```bat
 git clone https://github.com/VamsiKrishna-9/github-pr-agent.git
@@ -76,20 +97,22 @@ git_agent\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Get your free API keys
+In Git Bash, activate the environment with `source git_agent/Scripts/activate`. Git must be installed and on your PATH, because the agent runs `git` commands.
+
+### 2. Get your free keys
 
 - **Groq API key:** https://console.groq.com/keys
-- **GitHub token:** Settings → Developer settings → Personal access tokens
+- **GitHub fine-grained token:** Settings → Developer settings → Personal access tokens → Fine-grained tokens
 
-For a fine-grained token, select only the repository you want to review, then set:
+Select only the repository you want to use, then set:
 
-| Permission | Access |
-|------------|--------|
-| Pull requests | **Read and write** |
-| Issues | **Read and write** |
-| Contents | Read-only |
+| Permission | Access | Why |
+|------------|--------|-----|
+| Contents | **Read and write** | Clone the repo and push the resolution |
+| Pull requests | **Read and write** | Read PR status |
+| Issues | **Read and write** | Post the summary comment (PR comments use the Issues API) |
 
-(PR comments are posted through the Issues API, so both write permissions are needed.)
+Click **Update** or **Generate token** to save. Permission changes apply immediately.
 
 ### 3. Create your `.env` file
 
@@ -99,61 +122,106 @@ Copy `.env.example` to `.env` and fill it in:
 GITHUB_TOKEN=your_github_token
 GROQ_API_KEY=your_groq_key
 GROQ_MODEL=openai/gpt-oss-20b
+WEBHOOK_SECRET=a_long_random_string
+```
+
+Generate the webhook secret with:
+
+```bat
+python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 `.env` is listed in `.gitignore`. Never commit it.
 
-> Groq changes its available models often. To see which ones your key can use:
+> Groq changes its available models often. To list the ones your key can use:
 > ```bat
 > python -c "import os; from dotenv import load_dotenv; load_dotenv(); from groq import Groq; [print(m.id) for m in Groq().models.list().data]"
 > ```
 
 ## Usage
 
-### Option A: Terminal
-
-Edit the repo and PR number in `run_cli.py`, then run:
-
-```bat
-python run_cli.py
-```
-
-The agent prints its findings and asks `Approve and post to the PR? (y/n)`.
-
-### Option B: Web UI
+### Option A: Manual (simplest)
 
 ```bat
 streamlit run ui/streamlit_app.py
 ```
 
-Enter the repository and PR number, click **Analyze PR**, untick any findings you don't want, then click **Approve & post selected** or **Reject**.
+1. Enter the repository (`owner/name`) and the PR number.
+2. Click **Check PR for conflicts**.
+3. For each conflict, compare the **PR branch version** and the **base branch version**, then read the AI's explanation.
+4. Edit the proposed resolution if needed.
+5. Click **✅ Approve & push to the PR branch** or **❌ Decline**.
 
-Run both commands from the project root (the folder containing `app/`).
+### Option B: Automatic (webhook)
+
+Reviews start by themselves when a PR is opened, reopened, or updated. Use three terminals in the project folder.
+
+```bat
+:: Terminal 1: server
+git_agent\Scripts\activate
+uvicorn app.main:app --port 8000
+
+:: Terminal 2: relay (GitHub cannot reach localhost directly)
+npx smee-client --url https://smee.io/YOUR_CHANNEL --target http://localhost:8000/webhook
+
+:: Terminal 3: approval page
+git_agent\Scripts\activate
+streamlit run ui/streamlit_app.py
+```
+
+Webhook settings on GitHub (repo → Settings → Webhooks → Add webhook):
+
+| Field | Value |
+|-------|-------|
+| Payload URL | Your smee.io channel URL |
+| Content type | `application/json` |
+| Secret | The same value as `WEBHOOK_SECRET` |
+| Events | Only **Pull requests** |
+
+PRs with conflicts then appear under **Waiting for approval** in the page's sidebar. Click **Refresh**, open one, and approve or decline.
+
+## Try it with a sample conflict
+
+1. On `main`, add `examples/calculator.py` with `add`, `subtract`, and `divide` functions.
+2. Create branch `calc-a` from `main` and change `divide` to **raise** an error when `b == 0`. Commit, push, open a PR, and **merge it**.
+3. Create branch `calc-b` from the **original** `main` and change the same `divide` function to **return** a message when `b == 0`. Commit, push, and open a PR. **Don't merge it.**
+4. GitHub shows "This branch has conflicts". Run the agent on the `calc-b` PR number.
+5. Approve the resolution, then merge the PR. The conflict is gone.
+
+## Limits
+
+- Only PRs from branches in the same repository are supported. PRs from forks are skipped.
+- Binary files are not handled.
+- The AI's proposal is a suggestion. Always read it before approving.
+- Very large files or many conflict blocks may hit Groq's free-tier rate limits.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
-| `404 Not Found` on the PR | The PR number doesn't exist yet. Open a PR on GitHub first. |
-| `GroqError: api_key must be set` | `GROQ_API_KEY` is missing or misspelled in `.env`. |
+| `git clone failed ... Authentication failed` | The token needs **Contents: Read and write**. |
+| `403 Resource not accessible by personal access token` | Set **Pull requests**, **Issues**, and **Contents** to Read and write, then click **Update**. |
+| "No merge conflicts in this PR" for a PR that has them | GitHub may still be computing. Wait a few seconds and retry, and check the PR number. |
 | `model_not_found` | The model was retired. List current models (command above) and update `GROQ_MODEL`. |
-| `403 Resource not accessible by personal access token` | The token has read-only access. Set **Pull requests** and **Issues** to Read and write, then click **Update**. |
-| `'app' is not a package` in Streamlit | Don't name a script `app.py` inside `ui/`. Use `streamlit_app.py`. |
+| `401 Invalid signature` in the webhook | `WEBHOOK_SECRET` in `.env` must match the secret on GitHub. Restart the server after changing it. |
+| Git keeps asking for an `x-access-token` login | Remove the saved `git:https://github.com` entry in Windows Credential Manager, then sign in again with your browser. |
+| `'app' is not a package` | Don't name a script `app.py` inside `ui/`. |
 
 ## Roadmap
 
-- [x] PR diff analysis with an LLM
-- [x] Human approval before posting
-- [x] SQLite-saved runs
-- [x] Streamlit approval UI with per-finding selection
-- [ ] FastAPI webhook to start reviews automatically when a PR opens
-- [ ] Generate code fixes as GitHub "suggested changes"
-- [ ] Inline comments on specific lines
+- [x] Conflict detection
+- [x] LLM-proposed resolutions
+- [x] Human approve, edit, or decline
+- [x] Push the resolution to the PR branch
+- [x] Webhook trigger and pending-review list
+- [ ] Support PRs from forks
+- [ ] Re-check the PR after the push and report the result
 - [ ] Unit tests and CI
+- [ ] Remove the unused code-review files
 
 ## Contributing
 
-Work on a feature branch and open a pull request. The agent can review its own PRs.
+Work on a feature branch and open a pull request.
 
 ```bat
 git checkout -b feature/your-change
@@ -161,4 +229,4 @@ git checkout -b feature/your-change
 
 ## License
 
-Add a license of your choice (for example MIT) before sharing the project publicly.# small change 
+Add a license of your choice (for example MIT) before sharing the project publicly.
