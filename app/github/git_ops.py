@@ -2,6 +2,7 @@ import re
 import shutil
 import subprocess
 import uuid
+import ast
 from pathlib import Path
 
 from app.config import GITHUB_TOKEN
@@ -56,33 +57,54 @@ def prepare_merge(repo, pr_number, head_ref, base_ref):
     return str(workdir), hunks
 
 
-def apply_and_push(workdir, head_ref, base_ref, hunks, resolutions):
-    """Write the approved resolutions, commit the merge, push to the PR branch."""
+def _merge_text(workdir, f, file_hunks, resolutions):
+    with open(Path(workdir) / f, encoding="utf-8", newline="") as fh:
+        text = fh.read()
+    it = iter(file_hunks)
+
+    def replace(_match):
+        h = next(it)
+        t = resolutions.get(str(h["id"]), h["proposed"])
+        return t if (not t or t.endswith("\n")) else t + "\n"
+
+    return CONFLICT_RE.sub(replace, text)
+
+
+def validate_resolutions(workdir, hunks, resolutions):
+    """Return a list of problems. An empty list means the result is safe to push."""
     by_file = {}
     for h in hunks:
         by_file.setdefault(h["file"], []).append(h)
-
+    problems = []
     for f, file_hunks in by_file.items():
-        path = Path(workdir) / f
-        with open(path, encoding="utf-8", newline="") as fh:
-            text = fh.read()
-        it = iter(file_hunks)
-
-        def replace(_match):
-            h = next(it)
-            t = resolutions.get(str(h["id"]), h["proposed"])
-            return t if (not t or t.endswith("\n")) else t + "\n"
-
-        new_text = CONFLICT_RE.sub(replace, text)
+        new_text = _merge_text(workdir, f, file_hunks, resolutions)
         if "<<<<<<< " in new_text or ">>>>>>> " in new_text:
-            raise RuntimeError(f"Conflict markers still present in {f}")
-        with open(path, "w", encoding="utf-8", newline="") as fh:
+            problems.append(f"{f}: conflict markers are still present")
+        if f.endswith(".py"):
+            try:
+                ast.parse(new_text)
+            except SyntaxError as e:
+                problems.append(f"{f}, line {e.lineno}: {e.msg}")
+    return problems
+
+
+def apply_and_push(workdir, head_ref, base_ref, hunks, resolutions):
+    """Write the approved resolutions, commit the merge, push to the PR branch."""
+    problems = validate_resolutions(workdir, hunks, resolutions)
+    if problems:
+        raise RuntimeError("; ".join(problems))
+
+    by_file = {}
+    for h in hunks:
+        by_file.setdefault(h["file"], []).append(h)
+    for f, file_hunks in by_file.items():
+        new_text = _merge_text(workdir, f, file_hunks, resolutions)
+        with open(Path(workdir) / f, "w", encoding="utf-8", newline="") as fh:
             fh.write(new_text)
 
     _git(["add", *by_file.keys()], cwd=workdir)
     _git(["commit", "-m", f"Resolve merge conflicts with {base_ref} (approved by a human)"], cwd=workdir)
     _git(["push", "origin", f"HEAD:{head_ref}"], cwd=workdir)
-
 
 def cleanup(workdir):
     shutil.rmtree(workdir, ignore_errors=True)

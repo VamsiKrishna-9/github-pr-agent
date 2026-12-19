@@ -1,4 +1,6 @@
 import re
+import textwrap
+
 from app.llm.provider import get_llm
 
 PROMPT = """You are resolving a git merge conflict.
@@ -22,6 +24,19 @@ def _parse(text):
     return (exp.group(1).strip() if exp else ""), (res.group(1) if res else None)
 
 
+def _indent_of(text):
+    for line in text.splitlines():
+        if line.strip():
+            return line[: len(line) - len(line.lstrip())]
+    return ""
+
+
+def _fix_indent(proposed, reference):
+    """Give the proposal the same indentation as the lines it replaces."""
+    body = textwrap.dedent(proposed)
+    return textwrap.indent(body, _indent_of(reference), lambda line: line.strip() != "")
+
+
 def propose_resolution_node(state):
     llm = get_llm()
     out = []
@@ -32,6 +47,10 @@ def propose_resolution_node(state):
         if resolved is None or "<<<<<<<" in resolved or ">>>>>>>" in resolved:
             resolved = h["ours"]
             explanation = "The AI answer could not be used, so this defaults to the PR branch version."
+
+        # NEW: copy the indentation of the lines being replaced
+        resolved = _fix_indent(resolved, h["ours"] or h["theirs"])
+
         if resolved and not resolved.endswith("\n"):
             resolved += "\n"
         out.append({**h, "proposed": resolved, "explanation": explanation})

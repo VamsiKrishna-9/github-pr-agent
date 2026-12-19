@@ -9,7 +9,7 @@ from langgraph.types import Command
 
 from app.agent.graph import build_graph
 from app.db.database import init_db, list_reviews, save_review, set_status
-
+from app.github.git_ops import validate_resolutions
 st.set_page_config(page_title="PR Conflict Resolver", page_icon="🤖", layout="wide")
 st.title("🤖 PR Conflict Resolver")
 init_db()
@@ -86,16 +86,18 @@ if "thread_id" in st.session_state and not st.session_state.get("done"):
 
     col1, col2 = st.columns(2)
     if col1.button("✅ Approve & push to the PR branch"):
-        try:
-            with st.spinner("Committing and pushing..."):
-                graph.invoke(Command(resume={"approved": True, "resolutions": edited}), cfg(tid))
-            set_status(tid, "approved")
-            st.session_state.done = True
-            st.success("Done. The resolved merge commit was pushed to the PR branch.")
-        except Exception as e:
-            st.error(f"Push failed: {e}")
-    if col2.button("❌ Decline"):
-        graph.invoke(Command(resume={"approved": False}), cfg(tid))
-        set_status(tid, "rejected")
-        st.session_state.done = True
-        st.info("Declined. Nothing was changed on GitHub.")
+        workdir = graph.get_state(cfg(tid)).values.get("workdir")
+        problems = validate_resolutions(workdir, hunks, edited)
+        if problems:
+            for p in problems:
+                st.error(p)
+            st.warning("Fix the proposal in the text box above (Python needs exact indentation), then click Approve again.")
+        else:
+            try:
+                with st.spinner("Committing and pushing..."):
+                    graph.invoke(Command(resume={"approved": True, "resolutions": edited}), cfg(tid))
+                set_status(tid, "approved")
+                st.session_state.done = True
+                st.success("Done. The resolved merge commit was pushed to the PR branch.")
+            except Exception as e:
+                st.error(f"Push failed: {e}")
