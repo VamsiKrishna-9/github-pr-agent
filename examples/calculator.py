@@ -8,6 +8,5 @@ def subtract(a, b):
 
 def divide(a, b):
     if b == 0:
-        error_msg = "Error: division by zero"
-        raise ValueError(error_msg)
+        return "Error: division by zero"
     return a / b
