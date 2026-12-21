@@ -21,6 +21,7 @@ def run_review(repo: str, pr_number: int, thread_id: str):
         print(f"Review failed for {thread_id}: {e}")
         save_review(thread_id, repo, pr_number, "error")
 
+
 @router.post("/webhook")
 async def webhook(
     request: Request,
@@ -37,15 +38,19 @@ async def webhook(
     if x_github_event != "pull_request":
         return {"ignored": f"event {x_github_event}"}
 
-    payload = json.loads(body)
-    if payload.get("action") not in HANDLED_ACTIONS:
-        return {"ignored": f"action {payload.get('action')}"}
+    try:
+        payload = json.loads(body)
+        action = payload.get("action")
+        repo = payload["repository"]["full_name"]
+        pr_number = payload["pull_request"]["number"]
+        sha = payload["pull_request"]["head"]["sha"][:7]
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+        raise HTTPException(status_code=400, detail="Malformed payload")
 
-    repo = payload["repository"]["full_name"]
-    pr_number = payload["pull_request"]["number"]
-    sha = payload["pull_request"]["head"]["sha"][:7]
+    if action not in HANDLED_ACTIONS:
+        return {"ignored": f"action {action}"}
+
     thread_id = f"{repo}#{pr_number}@{sha}"
-
     save_review(thread_id, repo, pr_number, "running")
     background.add_task(run_review, repo, pr_number, thread_id)
     return {"status": "queued", "thread_id": thread_id}

@@ -17,7 +17,7 @@ CONFLICT_RE = re.compile(
 
 def _git(args, cwd, check=True):
     r = subprocess.run(
-        ["git", *args], cwd=cwd, capture_output=True, text=True,
+        ["git", "-c", "credential.helper=", *args], cwd=cwd, capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )
     if check and r.returncode != 0:
