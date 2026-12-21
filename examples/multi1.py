@@ -1,5 +1,5 @@
 def add(a, b):
-    return float(a) + float(b)
+    return round(float(a) + float(b), 2)
 
 
 def subtract(a, b):
@@ -8,5 +8,5 @@ def subtract(a, b):
 
 def divide(a, b):
     if b == 0:
-        return "Error: division by zero"
+        raise ValueError("Error: division by zero")
     return a / b
