@@ -4,6 +4,7 @@ An AI agent that resolves merge conflicts in GitHub pull requests, **but only af
 
 Built with LangGraph, Groq, PyGithub, SQLite, FastAPI, and Streamlit. Every tool used is free.
 
+
 ## How it works
 
 ```
@@ -21,7 +22,7 @@ LLM proposes a resolution for each block
         ▼
 👤 HUMAN REVIEW: compare both versions, edit the proposal, then approve or decline
         │
-        ├── approve ──► commit the merge and push it to the PR branch, then comment on the PR
+        ├── approve ──► safety checks ──► commit the merge, push it to the PR branch, comment on the PR
         └── decline ──► delete the temporary copy, nothing changes on GitHub
 ```
 
@@ -30,12 +31,14 @@ The agent never merges the PR itself. It only adds a conflict-resolving merge co
 ## Features
 
 - Detects merge conflicts using GitHub's mergeable status
-- Reproduces the conflict locally and extracts each conflict block
+- Reproduces the conflict locally and extracts every conflict block, in one or many files
 - Proposes a merged result for each block with an LLM (Groq)
 - Human-in-the-loop approval: see both versions side by side and edit the proposal
+- Safety checks before any push: proposals are re-indented to match the surrounding code, leftover conflict markers are rejected, and Python files that would not compile are blocked
 - Pushes the resolution to the PR branch and posts a summary comment
 - Saved runs in SQLite, so approval can happen later
 - Two ways to run: manually from a web page, or automatically through a webhook
+- Unit tests and a CI workflow
 
 ## Tech stack
 
@@ -49,6 +52,7 @@ The agent never merges the PR itself. It only adds a conflict-resolving merge co
 | State storage | SQLite (LangGraph checkpointer) |
 | Approval UI | Streamlit |
 | Local webhook relay | smee.io (free) |
+| Tests / CI | pytest, GitHub Actions |
 
 ## Project structure
 
@@ -68,22 +72,23 @@ github-pr-agent/
 │   │       ├── prepare_workspace.py    # Clone, merge, extract conflict blocks
 │   │       ├── propose_resolution.py   # LLM proposes a fix per block
 │   │       ├── human_review.py         # Pauses until a human decides
-│   │       ├── apply_resolution.py     # Commit and push after approval
+│   │       ├── apply_resolution.py     # Validate, commit, push after approval
 │   │       └── cleanup.py              # Delete the temporary clone
 │   ├── github/
 │   │   ├── pr_info.py              # PR details and conflict status
-│   │   ├── git_ops.py              # Clone, merge, apply, push
+│   │   ├── git_ops.py              # Clone, merge, validate, apply, push
 │   │   └── commenter.py            # Posts PR comments
 │   ├── llm/provider.py             # Groq client
 │   ├── db/                         # SQLite database and checkpointer
 │   └── utils/security.py           # Webhook signature check
 ├── ui/streamlit_app.py             # Approval web page
-├── examples/                       # Sample code used to test conflicts
+├── tests/                          # Unit tests
+├── scripts/make_conflict.sh        # Creates a sample conflict for testing
+├── .github/workflows/ci.yml        # Runs the tests on every push and PR
+├── docs/                           # Screenshots
 ├── requirements.txt
 └── .env.example
 ```
-
-Some files from an earlier code-review version of this project (`fetch_pr.py`, `analyze.py`, and others) are no longer used by the workflow.
 
 ## Setup
 
@@ -149,7 +154,7 @@ streamlit run ui/streamlit_app.py
 1. Enter the repository (`owner/name`) and the PR number.
 2. Click **Check PR for conflicts**.
 3. For each conflict, compare the **PR branch version** and the **base branch version**, then read the AI's explanation.
-4. Edit the proposed resolution if needed.
+4. Edit the proposed resolution if needed. Python needs exact indentation, and the page shows an error instead of pushing code with a syntax error.
 5. Click **✅ Approve & push to the PR branch** or **❌ Decline**.
 
 ### Option B: Automatic (webhook)
@@ -182,17 +187,36 @@ PRs with conflicts then appear under **Waiting for approval** in the page's side
 
 ## Try it with a sample conflict
 
-1. On `main`, add `examples/calculator.py` with `add`, `subtract`, and `divide` functions.
-2. Create branch `calc-a` from `main` and change `divide` to **raise** an error when `b == 0`. Commit, push, open a PR, and **merge it**.
-3. Create branch `calc-b` from the **original** `main` and change the same `divide` function to **return** a message when `b == 0`. Commit, push, and open a PR. **Don't merge it.**
-4. GitHub shows "This branch has conflicts". Run the agent on the `calc-b` PR number.
-5. Approve the resolution, then merge the PR. The conflict is gone.
+In Git Bash, from the project folder:
+
+```bash
+bash scripts/make_conflict.sh demo1
+```
+
+The script pushes a small calculator file (`examples/demo1.py`) to `main` and creates two branches that change the same lines differently. Then:
+
+1. On GitHub, open a PR for `demo1-a` and **merge it**.
+2. Open a PR for `demo1-b` and **don't merge it**. GitHub shows "This branch has conflicts".
+3. Run the agent on the `demo1-b` PR (manually, or let the webhook pick it up).
+4. Review the two proposals, approve, and merge the PR. The conflict is gone.
+
+Use a new name each time (`demo2`, `demo3`, and so on).
+
+## Run the tests
+
+```bat
+pip install pytest httpx
+python -m pytest -q
+```
+
+The tests need no API keys or internet access. The same tests run in GitHub Actions on every push and pull request.
 
 ## Limits
 
 - Only PRs from branches in the same repository are supported. PRs from forks are skipped.
-- Binary files are not handled.
-- The AI's proposal is a suggestion. Always read it before approving.
+- Binary files, and delete or rename conflicts, are not handled.
+- The AI's proposal is a suggestion. Always read it before approving. The syntax check only covers Python files.
+- One approval applies to all conflicts in the PR. You can edit any proposal first.
 - Very large files or many conflict blocks may hit Groq's free-tier rate limits.
 
 ## Troubleshooting
@@ -214,14 +238,16 @@ PRs with conflicts then appear under **Waiting for approval** in the page's side
 - [x] Human approve, edit, or decline
 - [x] Push the resolution to the PR branch
 - [x] Webhook trigger and pending-review list
+- [x] Safety checks (re-indent, block syntax errors)
+- [x] Unit tests and CI
+- [x] Remove the unused code-review files
 - [ ] Support PRs from forks
 - [ ] Re-check the PR after the push and report the result
-- [ ] Unit tests and CI
-- [ ] Remove the unused code-review files
+- [ ] Host it so it does not need a laptop and a relay
 
 ## Contributing
 
-Work on a feature branch and open a pull request.
+Work on a feature branch and open a pull request. CI runs the tests on every PR.
 
 ```bat
 git checkout -b feature/your-change
