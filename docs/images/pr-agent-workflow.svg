@@ -1,0 +1,500 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 1900 3100" role="img" aria-label="PR Merge Conflict Resolver Agent workflow">
+  <defs>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#000000" flood-opacity=".35"/>
+    </filter>
+    <filter id="tagShadow">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+    <filter id="amberGlow">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="blur"/>
+      <feFlood flood-color="#f59e0b" flood-opacity=".18"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#8b949e"/>
+    </marker>
+  </defs>
+
+  <rect width="1900" height="3100" fill="#0d1117"/>
+  <rect x="42" y="42" width="1816" height="3016" rx="34" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+
+  <style>
+    .node .card{fill:#161b22;stroke:#30363d;stroke-width:2;filter:url(#cardShadow)}
+    .node .icon-bg{fill:#21262d;stroke:var(--node);stroke-opacity:.75;stroke-width:1.5}
+    .icon{font-family:Arial,sans-serif;font-size:29px;font-weight:800;text-anchor:middle;fill:var(--node)}
+    .category{font-family:Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:1.25px;fill:var(--node)}
+    .node-title{font-family:Arial,sans-serif;font-size:22px;font-weight:750;fill:#f0f6fc}
+    .desc{font-family:Arial,sans-serif;font-size:14px;fill:#8b949e}
+
+    /* Moving dashed arrows */
+    .edge{
+      fill:none;
+      stroke-width:4;
+      stroke-dasharray:12 11;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+      animation:dashflow 1.2s linear infinite;
+      animation-delay:var(--delay,0s);
+    }
+    .edge.loop{
+      stroke-width:3.5;
+      stroke-dasharray:9 14;
+      opacity:.8;
+      animation-duration:3s;
+      animation-delay:0s;
+    }
+    .edge-tag circle{stroke:#0d1117;stroke-width:3}
+    .edge-tag rect{fill:#21262d;stroke:#30363d;stroke-width:1.2;filter:url(#tagShadow)}
+    .num{font-family:Arial,sans-serif;font-size:13px;font-weight:900;text-anchor:middle;fill:#fff}
+    .tag-text{font-family:Arial,sans-serif;font-size:12px;font-weight:700;fill:#c9d1d9}
+
+    .decision .card{
+      stroke:#f59e0b;
+      stroke-width:2.5;
+      filter:url(#amberGlow);
+      animation:pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes dashflow{
+      from{stroke-dashoffset:0}
+      to{stroke-dashoffset:-46}
+    }
+    @keyframes pulse{
+      0%,100%{stroke-opacity:.65}
+      50%{stroke-opacity:1}
+    }
+
+    .legend-title{font: bold 23px Arial;fill:#f0f6fc}
+    .legend-text{font: bold 15px Arial;fill:#c9d1d9}
+  </style>
+
+  <!-- TITLE -->
+  <text x="950" y="120" text-anchor="middle" fill="#f0f6fc" font-size="42" font-weight="bold">
+    PR Merge Conflict Resolver Agent
+  </text>
+  <text x="950" y="165" text-anchor="middle" fill="#8b949e" font-size="20">
+    VamsiKrishna-9/github-pr-agent · end-to-end workflow
+  </text>
+
+  <!-- ARROW 1 -->
+  <path class="edge" d="M1590 300 L1590 410" stroke="#ec4899" style="--delay:0s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1500 350)">
+    <circle r="18" fill="#ec4899"/><text class="num" y="5">1</text>
+    <rect x="24" y="-17" width="172" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">opens / updates PR</text>
+  </g>
+
+  <!-- ARROW 2 -->
+  <path class="edge" d="M1590 560 L1590 670" stroke="#a78bfa" style="--delay:.3s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1500 615)">
+    <circle r="18" fill="#a78bfa"/><text class="num" y="5">2</text>
+    <rect x="24" y="-17" width="172" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">pull_request event</text>
+  </g>
+
+  <!-- ARROW 3 -->
+  <path class="edge" d="M1590 820 L1590 930" stroke="#a78bfa" style="--delay:.6s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1495 875)">
+    <circle r="18" fill="#a78bfa"/><text class="num" y="5">3</text>
+    <rect x="24" y="-17" width="196" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">forwards signed event</text>
+  </g>
+
+  <!-- ARROW 4 -->
+  <path class="edge" d="M1380 1005 H1210 Q1170 1005 1170 1045 V1265 H1160" stroke="#3b82f6" style="--delay:.9s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1185 1115)">
+    <circle r="18" fill="#3b82f6"/><text class="num" y="5">4</text>
+    <rect x="24" y="-17" width="132" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">starts review</text>
+  </g>
+
+  <!-- ARROW 5 -->
+  <path class="edge" d="M520 1005 H620 Q660 1005 660 1045 V1265 H740" stroke="#ec4899" style="--delay:1.2s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(590 1080)">
+    <circle r="18" fill="#ec4899"/><text class="num" y="5">5</text>
+    <rect x="24" y="-17" width="164" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">reviews conflicts</text>
+  </g>
+
+  <!-- ARROW 6 -->
+  <path class="edge" d="M520 1265 H740" stroke="#3b82f6" style="--delay:1.5s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(625 1230)">
+    <circle r="18" fill="#3b82f6"/><text class="num" y="5">6</text>
+    <rect x="24" y="-17" width="212" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">starts / resumes review</text>
+  </g>
+
+  <!-- ARROW 7 -->
+  <path class="edge" d="M950 1340 V1450" stroke="#3b82f6" style="--delay:1.8s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1010 1395)">
+    <circle r="18" fill="#3b82f6"/><text class="num" y="5">7</text>
+    <rect x="24" y="-17" width="164" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">runs the workflow</text>
+  </g>
+
+  <!-- ARROW 8 -->
+  <path class="edge" d="M1160 1525 H1280 Q1320 1525 1320 1485 V1395 H1380" stroke="#3b82f6" style="--delay:2.1s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1280 1455)">
+    <circle r="18" fill="#3b82f6"/><text class="num" y="5">8</text>
+    <rect x="24" y="-17" width="148" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">reads PR status</text>
+  </g>
+
+  <!-- ARROW 9 -->
+  <path class="edge" d="M740 1525 H610 Q570 1525 570 1565 V1915 H520" stroke="#7d8590" style="--delay:2.4s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(575 1740)">
+    <circle r="18" fill="#7d8590"/><text class="num" y="5">9</text>
+    <rect x="24" y="-17" width="112" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">none found</text>
+  </g>
+
+  <!-- ARROW 10 -->
+  <path class="edge" d="M950 1600 V1710" stroke="#3b82f6" style="--delay:2.7s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1015 1655)">
+    <circle r="18" fill="#3b82f6"/><text class="num" y="5">10</text>
+    <rect x="24" y="-17" width="148" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">conflicts found</text>
+  </g>
+
+  <!-- ARROW 11 -->
+  <path class="edge" d="M1160 1785 H1380" stroke="#3b82f6" style="--delay:3s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1265 1750)">
+    <circle r="18" fill="#3b82f6"/><text class="num" y="5">11</text>
+    <rect x="24" y="-17" width="132" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">clone + merge</text>
+  </g>
+
+  <!-- ARROW 12 -->
+  <path class="edge" d="M1590 1860 V2100" stroke="#a78bfa" style="--delay:3.3s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1650 1970)">
+    <circle r="18" fill="#a78bfa"/><text class="num" y="5">12</text>
+    <rect x="24" y="-17" width="164" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">clones the branch</text>
+  </g>
+
+  <!-- ARROW 13 -->
+  <path class="edge" d="M950 1860 V1970" stroke="#3b82f6" style="--delay:3.6s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1015 1915)">
+    <circle r="18" fill="#3b82f6"/><text class="num" y="5">13</text>
+    <rect x="24" y="-17" width="148" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">conflict blocks</text>
+  </g>
+
+  <!-- ARROW 14 -->
+  <path class="edge" d="M740 2045 H520 Q480 2045 480 2085 V2175 H520" stroke="#a78bfa" style="--delay:3.9s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(480 2110)">
+    <circle r="18" fill="#a78bfa"/><text class="num" y="5">14</text>
+    <rect x="24" y="-17" width="140" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">asks the model</text>
+  </g>
+
+  <!-- ARROW 15 -->
+  <path class="edge" d="M950 2120 V2230" stroke="#3b82f6" style="--delay:4.2s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1015 2175)">
+    <circle r="18" fill="#3b82f6"/><text class="num" y="5">15</text>
+    <rect x="24" y="-17" width="140" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">proposed fixes</text>
+  </g>
+
+  <!-- ARROW 16 -->
+  <path class="edge" d="M740 1265 H650 Q610 1265 610 1305 V1515 Q610 1545 570 1545 H520" stroke="#22c55e" style="--delay:4.5s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(585 1435)">
+    <circle r="18" fill="#22c55e"/><text class="num" y="5">16</text>
+    <rect x="24" y="-17" width="116" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">checkpoints</text>
+  </g>
+
+  <!-- ARROW 17 -->
+  <path class="edge" d="M310 1340 V1580" stroke="#22c55e" style="--delay:4.8s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(370 1460)">
+    <circle r="18" fill="#22c55e"/><text class="num" y="5">17</text>
+    <rect x="24" y="-17" width="196" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">lists pending reviews</text>
+  </g>
+
+  <!-- ARROW 18 -->
+  <path class="edge" d="M950 2380 V2500" stroke="#22c55e" style="--delay:5.1s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1015 2440)">
+    <circle r="18" fill="#22c55e"/><text class="num" y="5">18</text>
+    <rect x="24" y="-17" width="112" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">approved</text>
+  </g>
+
+  <!-- ARROW 19 -->
+  <path class="edge" d="M740 2305 H610 Q570 2305 570 2345 V2575 H520" stroke="#7d8590" style="--delay:5.4s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(570 2420)">
+    <circle r="18" fill="#7d8590"/><text class="num" y="5">19</text>
+    <rect x="24" y="-17" width="112" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">declined</text>
+  </g>
+
+  <!-- ARROW 20 -->
+  <path class="edge" d="M1160 2575 H1280 Q1320 2575 1320 2535 V2200 H1380" stroke="#a78bfa" style="--delay:5.7s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1285 2370)">
+    <circle r="18" fill="#a78bfa"/><text class="num" y="5">20</text>
+    <rect x="24" y="-17" width="212" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">pushes commit + comment</text>
+  </g>
+
+  <!-- ARROW 21 -->
+  <path class="edge" d="M950 2650 V2780" stroke="#22c55e" style="--delay:6s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1015 2715)">
+    <circle r="18" fill="#22c55e"/><text class="num" y="5">21</text>
+    <rect x="24" y="-17" width="132" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">conflict gone</text>
+  </g>
+
+  <!-- ARROW 22: SLOW LOOP -->
+  <path class="edge loop" d="M1590 2100 V250 Q1590 80 1410 80 H1180 Q1140 80 1140 120 V860 Q1140 900 1100 900 H950 V1190" stroke="#7d8590" style="--delay:6.3s" marker-end="url(#arrow)"/>
+  <g class="edge-tag" transform="translate(1180 475)">
+    <circle r="18" fill="#7d8590"/><text class="num" y="5">22</text>
+    <rect x="24" y="-17" width="180" height="34" rx="17"/>
+    <text class="tag-text" x="36" y="5">re-check after push</text>
+  </g>
+
+  <!-- NODE A -->
+  <g class="node" transform="translate(1380 150)" style="--node:#ec4899">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">♙</text>
+    <text class="category" x="96" y="38">ENTRYPOINT · HUMAN</text>
+    <text class="node-title" x="96" y="72">Developer</text>
+    <text class="desc" x="96" y="104">Opens or updates a PR that conflicts with main</text>
+  </g>
+
+  <!-- NODE B -->
+  <g class="node" transform="translate(1380 410)" style="--node:#a78bfa">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">◇</text>
+    <text class="category" x="96" y="38">OUTSIDE SERVICE</text>
+    <text class="node-title" x="96" y="72">GitHub Repository</text>
+    <text class="desc" x="96" y="104">Hosts the PR; sends a signed pull_request</text>
+    <text class="desc" x="96" y="126">webhook</text>
+  </g>
+
+  <!-- NODE C -->
+  <g class="node" transform="translate(1380 670)" style="--node:#a78bfa">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">◇</text>
+    <text class="category" x="96" y="38">OUTSIDE SERVICE</text>
+    <text class="node-title" x="96" y="72">smee.io Relay (dev)</text>
+    <text class="desc" x="96" y="104">Forwards GitHub webhooks to localhost:8000</text>
+  </g>
+
+  <!-- NODE D -->
+  <g class="node" transform="translate(1380 930)" style="--node:#3b82f6">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">⌘</text>
+    <text class="category" x="96" y="38">ENTRYPOINT · WEB</text>
+    <text class="node-title" x="96" y="72">FastAPI Webhook Server</text>
+    <text class="desc" x="96" y="104">Verifies HMAC signature; queues review in</text>
+    <text class="desc" x="96" y="126">background</text>
+  </g>
+
+  <!-- NODE E -->
+  <g class="node" transform="translate(100 930)" style="--node:#ec4899">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">♙</text>
+    <text class="category" x="96" y="38">ENTRYPOINT · HUMAN</text>
+    <text class="node-title" x="96" y="72">Reviewer</text>
+    <text class="desc" x="96" y="104">Reads both versions, edits the fix, approves or</text>
+    <text class="desc" x="96" y="126">declines</text>
+  </g>
+
+  <!-- NODE F -->
+  <g class="node" transform="translate(100 1190)" style="--node:#3b82f6">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">⌘</text>
+    <text class="category" x="96" y="38">ENTRYPOINT · WEB</text>
+    <text class="node-title" x="96" y="72">Streamlit App</text>
+    <text class="desc" x="96" y="104">Manual check, pending list, side-by-side view,</text>
+    <text class="desc" x="96" y="126">editable fix</text>
+  </g>
+
+  <!-- NODE G -->
+  <g class="node" transform="translate(740 1190)" style="--node:#3b82f6">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">⌘</text>
+    <text class="category" x="96" y="38">AGENT WORKFLOW</text>
+    <text class="node-title" x="96" y="72">LangGraph Engine</text>
+    <text class="desc" x="96" y="104">Runs the steps, pauses, resumes from a</text>
+    <text class="desc" x="96" y="126">checkpoint</text>
+  </g>
+
+  <!-- NODE H -->
+  <g class="node" transform="translate(100 1580)" style="--node:#22c55e">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">▣</text>
+    <text class="category" x="96" y="38">STATE STORAGE</text>
+    <text class="node-title" x="96" y="72">SQLite State Database</text>
+    <text class="desc" x="96" y="104">Checkpoints for paused runs + pending review</text>
+    <text class="desc" x="96" y="126">list</text>
+  </g>
+
+  <!-- NODE I -->
+  <g class="node" transform="translate(740 1450)" style="--node:#3b82f6">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">⌘</text>
+    <text class="category" x="96" y="38">STEP 1</text>
+    <text class="node-title" x="96" y="72">check_conflicts</text>
+    <text class="desc" x="96" y="104">Is the PR “dirty”? Retries while GitHub computes</text>
+    <text class="desc" x="96" y="126">status</text>
+  </g>
+
+  <!-- NODE J -->
+  <g class="node" transform="translate(100 1840)" style="--node:#7d8590">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">✓</text>
+    <text class="category" x="96" y="38">END</text>
+    <text class="node-title" x="96" y="72">No conflicts</text>
+    <text class="desc" x="96" y="104">Nothing to resolve; the run ends</text>
+  </g>
+
+  <!-- NODE K -->
+  <g class="node" transform="translate(1380 1320)" style="--node:#3b82f6">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">⌘</text>
+    <text class="category" x="96" y="38">GIT · GITHUB SERVICES</text>
+    <text class="node-title" x="96" y="72">GitHub API Helpers</text>
+    <text class="desc" x="96" y="104">PyGithub: PR status, branch names, summary</text>
+    <text class="desc" x="96" y="126">comment</text>
+  </g>
+
+  <!-- NODE L -->
+  <g class="node" transform="translate(740 1710)" style="--node:#3b82f6">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">⌘</text>
+    <text class="category" x="96" y="38">STEP 2</text>
+    <text class="node-title" x="96" y="72">prepare_workspace</text>
+    <text class="desc" x="96" y="104">Clone PR branch, merge main, extract conflict</text>
+    <text class="desc" x="96" y="126">blocks</text>
+  </g>
+
+  <!-- NODE M -->
+  <g class="node" transform="translate(1380 1710)" style="--node:#3b82f6">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">⌘</text>
+    <text class="category" x="96" y="38">GIT · GITHUB SERVICES</text>
+    <text class="node-title" x="96" y="72">Git Operations</text>
+    <text class="desc" x="96" y="104">git clone, merge, validate, commit, push</text>
+  </g>
+
+  <!-- NODE N -->
+  <g class="node" transform="translate(740 1970)" style="--node:#3b82f6">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">⌘</text>
+    <text class="category" x="96" y="38">STEP 3</text>
+    <text class="node-title" x="96" y="72">propose_resolution</text>
+    <text class="desc" x="96" y="104">LLM suggests a merged result per block,</text>
+    <text class="desc" x="96" y="126">re-indented</text>
+  </g>
+
+  <!-- NODE O -->
+  <g class="node" transform="translate(100 2100)" style="--node:#a78bfa">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">◇</text>
+    <text class="category" x="96" y="38">OUTSIDE SERVICE</text>
+    <text class="node-title" x="96" y="72">Groq LLM Service</text>
+    <text class="desc" x="96" y="104">openai/gpt-oss-20b; one request per conflict</text>
+    <text class="desc" x="96" y="126">block</text>
+  </g>
+
+  <!-- NODE P -->
+  <g class="node decision" transform="translate(740 2230)" style="--node:#f59e0b">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">!</text>
+    <text class="category" x="96" y="38">HUMAN IN THE LOOP · STEP 4</text>
+    <text class="node-title" x="96" y="72">human_review</text>
+    <text class="desc" x="96" y="104">PAUSES with interrupt(): nothing is pushed until</text>
+    <text class="desc" x="96" y="126">a human decides</text>
+  </g>
+
+  <!-- NODE Q -->
+  <g class="node" transform="translate(1380 2100)" style="--node:#a78bfa">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">◇</text>
+    <text class="category" x="96" y="38">OUTSIDE SERVICE</text>
+    <text class="node-title" x="96" y="72">GitHub Git Remote</text>
+    <text class="desc" x="96" y="104">Receives the resolving merge commit on the PR</text>
+    <text class="desc" x="96" y="126">branch</text>
+  </g>
+
+  <!-- NODE R -->
+  <g class="node" transform="translate(740 2500)" style="--node:#3b82f6">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">⌘</text>
+    <text class="category" x="96" y="38">STEP 5</text>
+    <text class="node-title" x="96" y="72">apply_resolution</text>
+    <text class="desc" x="96" y="104">Approved: check markers + Python syntax, commit,</text>
+    <text class="desc" x="96" y="126">push, comment</text>
+  </g>
+
+  <!-- NODE S -->
+  <g class="node" transform="translate(100 2500)" style="--node:#7d8590">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">✓</text>
+    <text class="category" x="96" y="38">STEP 5</text>
+    <text class="node-title" x="96" y="72">cleanup</text>
+    <text class="desc" x="96" y="104">Declined: delete temp clone; GitHub remains</text>
+    <text class="desc" x="96" y="126">unchanged</text>
+  </g>
+
+  <!-- NODE T -->
+  <g class="node" transform="translate(740 2780)" style="--node:#22c55e">
+    <rect class="card" width="420" height="150" rx="22"/>
+    <rect class="icon-bg" x="20" y="25" width="58" height="58" rx="15"/>
+    <text class="icon" x="49" y="64">▣</text>
+    <text class="category" x="96" y="38">RESULT</text>
+    <text class="node-title" x="96" y="72">Conflict resolved</text>
+    <text class="desc" x="96" y="104">PR is mergeable again; a human clicks Merge pull</text>
+    <text class="desc" x="96" y="126">request</text>
+  </g>
+
+  <!-- LEGEND -->
+  <text x="950" y="2990" class="legend-title" text-anchor="middle">WORKFLOW LEGEND</text>
+
+  <g transform="translate(150 3030)">
+    <circle cx="10" cy="0" r="9" fill="#ec4899"/>
+    <text x="28" y="5" class="legend-text">People</text>
+  </g>
+  <g transform="translate(390 3030)">
+    <circle cx="10" cy="0" r="9" fill="#3b82f6"/>
+    <text x="28" y="5" class="legend-text">Entrypoints / Agent / Git</text>
+  </g>
+  <g transform="translate(790 3030)">
+    <circle cx="10" cy="0" r="9" fill="#a78bfa"/>
+    <text x="28" y="5" class="legend-text">Outside services</text>
+  </g>
+  <g transform="translate(1090 3030)">
+    <circle cx="10" cy="0" r="9" fill="#22c55e"/>
+    <text x="28" y="5" class="legend-text">State / Approved</text>
+  </g>
+  <g transform="translate(1390 3030)">
+    <circle cx="10" cy="0" r="9" fill="#f59e0b"/>
+    <text x="28" y="5" class="legend-text">Human decision</text>
+  </g>
+  <g transform="translate(1640 3030)">
+    <circle cx="10" cy="0" r="9" fill="#7d8590"/>
+    <text x="28" y="5" class="legend-text">End / Cleanup</text>
+  </g>
+</svg>
