@@ -7,6 +7,10 @@ Built with LangGraph, Groq, PyGithub, SQLite, FastAPI, and Streamlit. Every tool
 
 ## How it works
 
+<p align="center">
+  <img src="docs/images/pr-agent-workflow.svg" alt="End-to-end workflow of the PR conflict resolver agent" width="900">
+</p>
+
 ```
 PR opened or updated
         │
