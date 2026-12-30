@@ -7,4 +7,4 @@ def add(a, b):
 
 
 def area(width, height):
-    return round(float(width) * fl(height), 2)
+    return round(float(width) * float(height), 2)
