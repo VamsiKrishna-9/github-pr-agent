@@ -1,9 +1,9 @@
 def greet(name):
-    return "Hello, " + name.title() + "!"
+    return "Hi, " + name.upper() + "!"
 
 
 def add(a, b):
-    return a + b
+    return a * b
 
 
 def area(width, height):
